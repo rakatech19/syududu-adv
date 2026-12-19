@@ -2,187 +2,1395 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>SYUDUDU OTW SINDORO — One Journey, One Summit, One Story</title>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
   <script src="https://tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: '#1F3A32',
+            deepgreen: '#142820',
+            cream: '#F3F0E7',
+            earth: '#8B7355',
+            sage: '#A3B5A0',
+            charcoal: '#252A27',
+          },
+          fontFamily: {
+            jakarta: ['"Plus Jakarta Sans"', 'sans-serif'],
+            inter: ['Inter', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 8px 30px rgba(20, 40, 32, 0.06)',
+            card: '0 2px 12px rgba(20, 40, 32, 0.04)',
+            nav: '0 -6px 24px rgba(20, 40, 32, 0.08)',
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com"></script>
+  <!-- Supabase JS CDN -->
   <script src="https://jsdelivr.net"></script>
-  <link href="https://googleapis.com" rel="stylesheet">
   <style>
+    * { -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #f4f2ec;
-      color: #1c241e;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      background-color: #F3F0E7;
+      color: #252A27;
+      overflow-x: hidden;
     }
-    .mountain-bg {
-      background: linear-gradient(180deg, #1b2e23 0%, #2d4739 100%);
-      position: relative;
-      overflow: hidden;
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F3F0E7; }
+    ::-webkit-scrollbar-thumb { background: #A3B5A0; border-radius: 999px; }
+    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5rem); }
+    @media (min-width: 1024px) {
+      .pb-safe { padding-bottom: 2.5rem; }
     }
-    .mountain-svg {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: auto;
-      opacity: 0.35;
-      pointer-events: none;
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
+    @media print {
+      body { background: #FFFFFF !important; color: #000000 !important; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      .main-content { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
+      .print-card { border: 1px solid #ddd !important; box-shadow: none !important; break-inside: avoid; }
+    }
+    .print-only { display: none; }
   </style>
 </head>
-<body class="min-h-screen pb-16">
+<body class="bg-cream text-charcoal min-h-screen">
 
-  <header class="mountain-bg text-white pt-6 pb-12 px-4 rounded-b-3xl shadow-lg">
-    <svg class="mountain-svg" viewBox="0 0 1440 320" preserveAspectRatio="none">
-      <path fill="#0f1c14" d="M0,288L180,128L360,240L580,64L820,224L1080,96L1300,208L1440,144L1440,320L0,320Z"></path>
-    </svg>
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] hidden transition-all duration-300 no-print">
+    <div id="toast-inner" class="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-deepgreen text-white text-sm font-medium shadow-lg border border-sage/20">
+      <i data-lucide="check-circle" class="w-4 h-4 text-sage"></i>
+      <span id="toast-msg">Tersinkron ke server</span>
+    </div>
+  </div>
 
-    <div class="max-w-2xl mx-auto relative z-10">
-      <div class="flex items-center justify-between gap-2 mb-6">
-        <div id="syncStatus" class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-full text-xs font-medium text-emerald-200 border border-white/15">
-          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse" id="syncDot"></span>
-          <span id="syncText">Menghubungkan ke server...</span>
+  <!-- Desktop Left Sidebar -->
+  <aside class="hidden lg:flex flex-col fixed top-0 left-0 h-screen w-64 bg-deepgreen text-white z-40 no-print shadow-xl">
+    <div class="p-6 border-b border-white/10">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-forest border border-sage/30 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-cream" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 19l6-11 4 6 3-4 5 9H3z"/>
+            <path d="M9 8l2 3 2-3"/>
+          </svg>
         </div>
-
-        <button onclick="toggleLeaderModal()" id="leaderBtn" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold px-3.5 py-1.5 rounded-full text-xs shadow transition">
-          <span id="leaderIcon">🔒</span>
-          <span id="leaderBtnText">Mode Leader</span>
-        </button>
-      </div>
-
-      <p class="text-xs uppercase tracking-widest text-emerald-300 font-semibold mb-1">Persiapan Pendakian</p>
-      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2">SYUDUDU OTW SINDORO</h1>
-      <p class="text-sm text-stone-300 italic mb-6">"Prepare Your Gear, Plan Your Journey, Reach The Summit."</p>
-
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-left">
-        <div class="bg-white/10 backdrop-blur-md p-3 rounded-2xl border border-white/15">
-          <p class="text-[11px] text-emerald-300 uppercase font-semibold">Gunung</p>
-          <p id="dispGunung" class="text-sm font-bold mt-0.5">Sindoro (3.153 mdpl)</p>
-        </div>
-        <div class="bg-white/10 backdrop-blur-md p-3 rounded-2xl border border-white/15">
-          <p class="text-[11px] text-emerald-300 uppercase font-semibold">Jalur</p>
-          <p id="dispJalur" class="text-sm font-bold mt-0.5">Via Kledung</p>
-        </div>
-        <div class="bg-white/10 backdrop-blur-md p-3 rounded-2xl border border-white/15">
-          <p class="text-[11px] text-emerald-300 uppercase font-semibold">Keberangkatan</p>
-          <p id="dispTanggal" class="text-sm font-bold mt-0.5">Jum, 8 Jan 2027</p>
-        </div>
-        <div class="bg-white/10 backdrop-blur-md p-3 rounded-2xl border border-white/15">
-          <p class="text-[11px] text-emerald-300 uppercase font-semibold">Anggota</p>
-          <p id="dispAnggota" class="text-sm font-bold mt-0.5">19 Pendaki</p>
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-sm tracking-wide leading-tight truncate">SYUDUDU</h1>
+          <p class="text-[11px] text-sage font-medium tracking-wider uppercase">OTW SINDORO</p>
         </div>
       </div>
+      <p class="text-[11px] text-white/60 mt-3 italic">"One Journey, One Summit, One Story."</p>
+    </div>
 
-      <div id="leaderTripControls" class="hidden mt-4 flex justify-end">
-        <button onclick="openEditTripModal()" class="bg-white text-emerald-950 font-bold text-xs px-3.5 py-2 rounded-xl shadow hover:bg-stone-100 transition">
-          ✏️ Edit Info Perjalanan
-        </button>
+    <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1" id="desktop-nav"></nav>
+
+    <div class="p-4 border-t border-white/10 space-y-2">
+      <button onclick="toggleLeaderSession()" id="desktop-leader-btn" class="w-full py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-cream font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+        <span id="desktop-leader-text">Mode Leader</span>
+      </button>
+      <button onclick="openSOSModal()" class="w-full py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition shadow-md">
+        <i data-lucide="shield-alert" class="w-4 h-4"></i>
+        DARURAT / SOS
+      </button>
+      <div class="text-[11px] text-sage/80 text-center pt-1" id="server-status-desktop">Cloud Sync Supabase Aktif</div>
+    </div>
+  </aside>
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden sticky top-0 z-30 bg-deepgreen/95 backdrop-blur-md text-white px-4 py-3 flex items-center justify-between shadow-sm no-print">
+    <div class="flex items-center gap-2.5" onclick="navigate('home')">
+      <div class="w-8 h-8 rounded-lg bg-forest border border-sage/30 flex items-center justify-center">
+        <svg class="w-5 h-5 text-cream" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 19l6-11 4 6 3-4 5 9H3z"/>
+        </svg>
       </div>
+      <div>
+        <h1 class="font-extrabold text-sm leading-none tracking-wide">SYUDUDU OTW SINDORO</h1>
+        <p class="text-[10px] text-sage mt-0.5">Via Kledung • 19 Pendaki</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <button onclick="toggleLeaderSession()" id="mobile-leader-btn" class="px-2.5 py-1.5 rounded-xl bg-white/15 active:scale-95 text-cream text-xs font-bold flex items-center gap-1">
+        <i data-lucide="lock" class="w-3.5 h-3.5"></i> <span id="mobile-leader-text">Leader</span>
+      </button>
+      <button onclick="openSOSModal()" class="px-3 py-1.5 rounded-xl bg-red-600 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 shadow">
+        <i data-lucide="phone-call" class="w-3.5 h-3.5"></i> SOS
+      </button>
     </div>
   </header>
 
-  <main class="max-w-2xl mx-auto px-4 -mt-5 relative z-20 space-y-5">
-
-    <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/80">
-      <div class="flex items-center justify-between mb-2">
-        <div class="flex items-center gap-2">
-          <span class="text-lg">📢</span>
-          <h2 class="font-bold text-base text-stone-900">Info & Rundown Leader</h2>
-        </div>
-        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600">Khusus Leader</span>
-      </div>
-      <p id="dispCatatanLeader" class="text-sm text-stone-600 whitespace-pre-line leading-relaxed bg-stone-50 p-3.5 rounded-xl border border-stone-200/60">
-        Meeting point di Basecamp Kledung pukul 22.00 WIB. Pastikan surat sehat & identitas (KTP) dibawa masing-masing.
-      </p>
-      <div id="leaderNoteControls" class="hidden mt-3 flex justify-end">
-        <button onclick="openEditNoteModal()" class="text-xs font-bold bg-emerald-800 text-white px-3.5 py-2 rounded-xl hover:bg-emerald-700 transition">
-          ✏️ Ubah Catatan Leader
-        </button>
-      </div>
-    </section>
-
-    <div class="bg-stone-200/80 p-1 rounded-2xl grid grid-cols-2 gap-1 font-bold text-sm">
-      <button onclick="switchTab('pribadi')" id="tabPribadi" class="py-2.5 rounded-xl bg-white text-emerald-950 shadow-sm transition">
-        🎒 Ceklis Pribadi
-      </button>
-      <button onclick="switchTab('kelompok')" id="tabKelompok" class="py-2.5 rounded-xl text-stone-600 hover:text-stone-900 transition">
-        ⛺ Ceklis Kelompok
-      </button>
-    </div>
-
-    <section id="sectionPribadi" class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/80">
-      <div class="flex items-center justify-between mb-3">
-        <div>
-          <h3 class="font-bold text-base text-stone-900">Perlengkapan Pribadi</h3>
-          <p class="text-xs text-stone-500">Bisa dicentang & ditambah oleh semua 19 anggota</p>
-        </div>
-        <span id="countPribadi" class="text-xs font-bold bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-full">0/0</span>
-      </div>
-
-      <form onsubmit="addItem(event, 'pribadi')" class="flex gap-2 mb-4">
-        <input type="text" id="inputPribadi" placeholder="Tambah barang pribadi..." required
-          class="flex-1 text-sm bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-emerald-700" />
-        <button type="submit" class="bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-sm px-4 py-2.5 rounded-xl transition">
-          + Tambah
-        </button>
-      </form>
-
-      <ul id="listPribadi" class="space-y-2"></ul>
-    </section>
-
-    <section id="sectionKelompok" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-stone-200/80">
-      <div class="flex items-center justify-between mb-3">
-        <div>
-          <h3 class="font-bold text-base text-stone-900">Logistik & Alat Kelompok</h3>
-          <p class="text-xs text-stone-500">Sinkron otomatis untuk seluruh 19 pendaki</p>
-        </div>
-        <span id="countKelompok" class="text-xs font-bold bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-full">0/0</span>
-      </div>
-
-      <form onsubmit="addItem(event, 'kelompok')" class="flex gap-2 mb-4">
-        <input type="text" id="inputKelompok" placeholder="Tambah alat kelompok (misal: Tenda, Nesting)..." required
-          class="flex-1 text-sm bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-emerald-700" />
-        <button type="submit" class="bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-sm px-4 py-2.5 rounded-xl transition">
-          + Tambah
-        </button>
-      </form>
-
-      <ul id="listKelompok" class="space-y-2"></ul>
-    </section>
-
-    <div class="pt-2">
-      <button onclick="openSosModal()" class="w-full bg-red-600 hover:bg-red-700 text-white font-extrabold py-3.5 rounded-2xl shadow-md flex items-center justify-center gap-2 transition">
-        <span>🚨</span> INFO DARURAT / SOS BASECAMP
-      </button>
-    </div>
-
+  <!-- Main Content Area -->
+  <main class="main-content lg:ml-64 min-h-screen pb-safe">
+    <div id="app-view" class="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6 fade-in"></div>
   </main>
 
-  <div id="modalLeader" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl">
-      <h3 class="font-extrabold text-lg mb-1">Akses Khusus Leader</h3>
-      <p class="text-xs text-stone-500 mb-4">Masukkan PIN Leader untuk mengedit info perjalanan dan catatan pengumuman.</p>
-      <input type="password" id="pinInput" placeholder="Masukkan PIN..." class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm mb-3 focus:outline-none focus:border-emerald-700" />
-      <p id="pinError" class="hidden text-xs text-red-600 font-semibold mb-3">PIN salah! Coba lagi.</p>
-      <div class="flex justify-end gap-2">
-        <button onclick="closeModal('modalLeader')" class="px-4 py-2 rounded-xl text-sm font-semibold text-stone-600 hover:bg-stone-100">Batal</button>
-        <button onclick="verifyPin()" class="px-4 py-2 rounded-xl text-sm font-bold bg-emerald-800 text-white hover:bg-emerald-700">Masuk</button>
+  <!-- Mobile Fixed Bottom Navigation -->
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-sage/30 z-40 shadow-nav no-print" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+    <div class="grid grid-cols-5 h-16 max-w-lg mx-auto" id="mobile-nav"></div>
+  </nav>
+
+  <!-- Global Modal Container -->
+  <div id="modal-overlay" class="fixed inset-0 bg-deepgreen/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 no-print" onclick="handleOverlayClick(event)">
+    <div id="modal-box" class="bg-white w-full sm:max-w-lg sm:rounded-3xl rounded-t-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-[fadeIn_0.2s_ease-out]">
+      <div class="px-5 py-4 border-b border-cream flex items-center justify-between bg-white shrink-0">
+        <h3 id="modal-title" class="font-bold text-base text-deepgreen">Judul Modal</h3>
+        <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-cream hover:bg-sage/30 flex items-center justify-center text-charcoal transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto flex-1 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Confirmation Dialog Modal -->
+  <div id="confirm-overlay" class="fixed inset-0 bg-deepgreen/65 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center">
+      <div class="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <h3 id="confirm-title" class="font-bold text-lg text-charcoal mb-1">Konfirmasi</h3>
+      <p id="confirm-msg" class="text-sm text-charcoal/70 mb-5">Apakah Anda yakin?</p>
+      <div class="flex gap-2.5">
+        <button onclick="closeConfirm()" class="flex-1 py-2.5 rounded-xl bg-cream hover:bg-sage/30 text-charcoal font-semibold text-sm transition">Batal</button>
+        <button id="confirm-yes-btn" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm transition">Ya, Lanjutkan</button>
       </div>
     </div>
   </div>
 
-  <div id="modalEditTrip" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3">
-      <h3 class="font-extrabold text-lg">Edit Info Perjalanan</h3>
-      <div>
-        <label class="text-xs font-bold text-stone-600">Gunung</label>
-        <input type="text" id="editGunung" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm mt-1" />
-      </div>
-      <div>
-        <label class="text-xs font-bold text-stone-600">Jalur Pendakian</label>
-        <input type="text" id="editJalur" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm mt-1" />
-      </div>
-      <div>
-        <label class="text-xs font-bold text-stone-600">Tanggal Keberangkatan</label>
-        <input type="text" id="editTanggal" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm mt-1" />
-      </div>
-      <div>
+  <!-- Lightbox Modal for Gallery -->
+  <div id="lightbox" class="fixed inset-0 bg-black/90 z-[70] hidden flex items-center justify-center p-4 no-print" onclick="this.classList.add('hidden')">
+    <button class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 text-white flex items-center justify-center" onclick="document.getElementById('lightbox').classList.add('hidden')">
+      <i data-lucide="x" class="w-5 h-5"></i>
+    </button>
+    <div class="max-w-3xl w-full text-center" onclick="event.stopPropagation()">
+      <img id="lightbox-img" src="" alt="Preview" class="max-h-[75vh] mx-auto rounded-2xl object-contain" />
+      <p id="lightbox-caption" class="text-white font-medium mt-3 text-sm"></p>
+      <p id="lightbox-meta" class="text-white/60 text-xs mt-1"></p>
+    </div>
+// =========================================================================
+// DEFAULT CONSTANTS & HELPERS
+// =========================================================================
+const DEFAULT_PERSONAL_GEAR = [
+'Carrier', 'Daypack', 'Sepatu hiking', 'Sandal gunung', 'Kaos kaki',
+'Celana trekking', 'Jaket gunung', 'Jaket waterproof', 'Jas hujan',
+'Baju ganti', 'Pakaian tidur', 'Sarung tangan', 'Kupluk', 'Buff',
+'Headlamp', 'Baterai cadangan', 'Trekking pole', 'Botol minum',
+'Hydration bladder', 'Matras pribadi', 'Sleeping bag'
+];
+const AVAILABLE_ROLES = [
+'Leader', 'Navigator', 'Chef', 'Logistik', 'Sweeper',
+'Dokumentasi', 'P3K', 'Perlengkapan Kelompok', 'Anggota'
+];
+const INCOME_CATEGORIES = ['Iuran anggota', 'Dana tambahan', 'Sponsor', 'Lainnya'];
+const EXPENSE_CATEGORIES = ['Transportasi', 'Tiket pendakian', 'Logistik', 'Konsumsi', 'Sewa perlengkapan', 'Parkir', 'Penginapan', 'Lainnya'];
+const LOGISTIC_CATEGORIES = ['Makanan utama', 'Snack', 'Minuman', 'Bumbu', 'Peralatan memasak', 'Kebutuhan tambahan'];
+const uid = (prefix = 'id') => ${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)};
+const formatRp = (num) => 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
+const esc = (str) => String(str ?? '').replace(/[&<>"']/g, m => ({
+'&': '&', '<': '<', '>': '>', '"': '"', "'": '''
+}[m]));
+// =========================================================================
+// INITIAL SEED DATA (19 Anggota, Patungan 550k, 8 Januari 2027)
+// =========================================================================
+function createInitialData() {
+const defaultRoleMap = {
+1: ['Leader', 'Navigator'],
+2: ['Navigator', 'Dokumentasi'],
+3: ['Sweeper', 'Anggota'],
+4: ['Chef', 'Logistik'],
+5: ['Chef', 'Logistik'],
+6: ['P3K', 'Anggota'],
+7: ['Perlengkapan Kelompok', 'Anggota'],
+8: ['Perlengkapan Kelompok', 'Anggota'],
+9: ['Dokumentasi', 'Anggota'],
+10: ['Logistik', 'Anggota'],
+};
+const members = Array.from({ length: 19 }, (_, idx) => {
+const num = idx + 1;
+return {
+id: mem_${num},
+name: Anggota ${num},
+whatsapp: 08120000${String(num).padStart(4, '0')},
+gender: num % 3 === 0 ? 'Perempuan' : 'Laki-laki',
+emergencyName: Keluarga Anggota ${num},
+emergencyPhone: 08130000${String(num).padStart(4, '0')},
+roles: defaultRoleMap[num] || ['Anggota'],
+isLeader: num === 1
+};
+});
+const personalGear = {};
+members.forEach(m => {
+personalGear[m.id] = DEFAULT_PERSONAL_GEAR.map((itemName, i) => ({
+id: pg_${m.id}_${i},
+name: itemName,
+qty: 1,
+done: false,
+note: ''
+}));
+});
+const categories = [
+{
+id: 'cat_kelompok',
+name: 'Perlengkapan Kelompok',
+items: [
+'Tenda', 'Flysheet', 'Groundsheet', 'Kompor portable', 'Gas portable',
+'Nesting', 'Cooking set', 'Pisau lipat', 'Korek api', 'Trash bag',
+'P3K', 'Survival kit', 'Peluit', 'Power bank', 'Kabel charger', 'Senter cadangan'
+].map((name, i) => ({
+id: ck_k_${i}, name, qty: name === 'Tenda' ? 5 : name === 'Gas portable' ? 6 : 1,
+done: false, pic: 'Anggota 7', note: ''
+}))
+},
+{
+id: 'cat_konsumsi',
+name: 'Kebutuhan Konsumsi',
+items: [
+'Beras', 'Mie instan', 'Roti', 'Sarden', 'Telur', 'Sosis', 'Kornet',
+'Oatmeal', 'Cokelat', 'Snack', 'Air mineral', 'Minuman elektrolit',
+'Kopi', 'Teh', 'Gula', 'Garam'
+].map((name, i) => ({
+id: ck_c_${i}, name, qty: 1, done: false, pic: 'Anggota 4', note: ''
+}))
+},
+{
+id: 'cat_dokumen',
+name: 'Dokumen & Administrasi',
+items: [
+'KTP', 'Tiket / bukti registrasi', 'Bukti pembayaran',
+'Surat keterangan pendakian (jika diwajibkan)', 'Kontak darurat'
+].map((name, i) => ({
+id: ck_d_${i}, name, qty: 19, done: false, pic: 'Anggota 3', note: ''
+}))
+},
+{
+id: 'cat_kebersihan',
+name: 'Kebersihan & Kesehatan',
+items: [
+'Tisu basah', 'Tisu kering', 'Hand sanitizer', 'Sabun', 'Sikat gigi',
+'Pasta gigi', 'Sunscreen', 'Lip balm', 'Obat pribadi', 'Plester luka', 'Antiseptik'
+].map((name, i) => ({
+id: ck_h_${i}, name, qty: 1, done: false, pic: 'Anggota 6', note: ''
+}))
+}
+];
+const logistics = [
+{ id: 'log_1', name: 'Beras Premium', qty: 5, unit: 'kg', category: 'Makanan utama', pic: 'Anggota 4', bought: false, price: 80000, note: 'Untuk 19 orang' },
+{ id: 'log_2', name: 'Mie Instan Kuah & Goreng', qty: 2, unit: 'dus', category: 'Makanan utama', pic: 'Anggota 5', bought: false, price: 240000, note: 'Campur rasa' },
+{ id: 'log_3', name: 'Air Mineral 1.5L', qty: 20, unit: 'botol', category: 'Minuman', pic: 'Anggota 10', bought: false, price: 140000, note: 'Logistik air basecamp' },
+{ id: 'log_4', name: 'Gas Portable Kaleng', qty: 8, unit: 'kaleng', category: 'Peralatan memasak', pic: 'Anggota 7', bought: false, price: 160000, note: 'Cadangan suhu dingin' },
+{ id: 'log_5', name: 'Kopi, Teh & Jahe Hangat', qty: 4, unit: 'pack', category: 'Minuman', pic: 'Anggota 4', bought: false, price: 65000, note: '' },
+{ id: 'log_6', name: 'Roti Tawar & Selai', qty: 6, unit: 'bungkus', category: 'Snack', pic: 'Anggota 5', bought: false, price: 110000, note: 'Sarapan sebelum summit' }
+];
+const itineraries = [
+{ id: 'it_1', day: 'Hari Pertama', time: '16:00', activity: 'Berkumpul & Briefing Tim', location: 'Meeting Point', pic: 'Anggota 1', note: 'Cek ulang daftar hadir 19 orang', done: false },
+{ id: 'it_2', day: 'Hari Pertama', time: '17:00', activity: 'Pengecekan Perlengkapan Kelompok & Pribadi', location: 'Meeting Point', pic: 'Anggota 7', note: 'Pastikan logistik & tenda terbagi rata', done: false },
+{ id: 'it_3', day: 'Hari Pertama', time: '18:30', activity: 'Keberangkatan menuju Kledung', location: 'Menuju Temanggung', pic: 'Anggota 1', note: 'Estimasi menyesuaikan lalu lintas', done: false },
+{ id: 'it_4', day: 'Hari Pertama', time: '06:00', activity: 'Tiba di Basecamp Kledung & Registrasi', location: 'Basecamp Kledung', pic: 'Anggota 3', note: 'Sesuai jadwal & ketentuan resmi basecamp', done: false },
+{ id: 'it_5', day: 'Hari Pertama', time: '08:00', activity: 'Mulai Pendakian menuju Area Camp', location: 'Jalur Kledung', pic: 'Anggota 1', note: 'Jaga ritme tim, tidak terpisah', done: false },
+{ id: 'it_6', day: 'Hari Kedua', time: '03:00', activity: 'Persiapan Summit Attack (jika cuaca aman)', location: 'Pos Camp', pic: 'Anggota 2', note: 'Wajib bawa headlamp, jaket tebal & P3K', done: false },
+{ id: 'it_7', day: 'Hari Kedua', time: '06:00', activity: 'Sunrise & Dokumentasi Puncak Sindoro', location: 'Puncak Sindoro (3.153 mdpl)', pic: 'Anggota 9', note: 'Jaga etika & kebersihan', done: false },
+{ id: 'it_8', day: 'Hari Kedua', time: '10:00', activity: 'Packing & Persiapan Turun ke Basecamp', location: 'Area Camp -> Kledung', pic: 'Anggota 1', note: 'Bawa turun seluruh sampah (Zero Waste)', done: false },
+{ id: 'it_9', day: 'Hari Kedua', time: '15:00', activity: 'Tiba di Basecamp, Lapor Selesai & Pulang', location: 'Basecamp Kledung', pic: 'Anggota 3', note: 'Evaluasi singkat & perjalanan pulang', done: false }
+];
+return {
+trip: {
+title: 'SYUDUDU OTW SINDORO',
+subtitle: 'Prepare Your Gear, Plan Your Journey, Reach The Summit.',
+mountain: 'Sindoro (3.153 mdpl)',
+route: 'Kledung',
+status: 'Persiapan Pendakian',
+departureDate: '2027-01-08T06:00',
+targetTrip: 'Summit Sunrise & Zero Waste Trip',
+duesPerPerson: 550000,
+completionNote: 'Alhamdulillah seluruh tim 19 orang kembali dengan selamat dan membawa pulang cerita luar biasa dari atap Sindoro!'
+},
+members,
+personalGear,
+categories,
+transactions: [],
+logistics,
+itineraries,
+galleries: [],
+emergencyContacts: [
+{ name: 'Basecamp Sindoro Via Kledung', phone: '085228000000', desc: 'Cek nomor resmi terbaru di lokasi / media sosial pengelola' },
+{ name: 'Puskesmas Kledung / RSUD Temanggung', phone: '119', desc: 'Layanan Ambulans & Gawat Darurat Nasional' },
+{ name: 'SAR / Basarnas Jawa Tengah', phone: '115', desc: 'Nomor Darurat Pencarian & Pertolongan' }
+]
+};
+}
+// =========================================================================
+// SUPABASE CLOUD SYNC & LEADER ACCESS MANAGEMENT
+// =========================================================================
+const SUPABASE_URL = 'supabase.co';
+const SUPABASE_KEY = 'sb_publishable_2AfYmv2iCYAQJstBNZwLiw_usfwXjec';
+const TABLE_NAME = 'data_syududu';
+const LEADER_PIN = 'syududu';
+const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let isLeader = sessionStorage.getItem('syududu_leader') === '1';
+let state = createInitialData();
+let currentView = 'home';
+let checklistTab = 'pribadi';
+let checklistFilter = 'all';
+let checklistSearch = '';
+let financeTab = 'patungan';
+let txFilter = 'all';
+let openMemberAccordions = new Set();
+let countdownInterval = null;
+function updateLeaderIndicators() {
+const dText = document.getElementById('desktop-leader-text');
+const mText = document.getElementById('mobile-leader-text');
+if (dText) dText.textContent = isLeader ? 'Leader Aktif (Keluar)' : 'Mode Leader';
+if (mText) mText.textContent = isLeader ? 'Leader ON' : 'Leader';
+}
+function toggleLeaderSession() {
+if (isLeader) {
+isLeader = false;
+sessionStorage.removeItem('syududu_leader');
+updateLeaderIndicators();
+showToast('Mode Leader dinonaktifkan');
+} else {
+checkLeader('mengaktifkan Mode Leader');
+}
+}
+function checkLeader(actionName = 'mengubah bagian ini') {
+if (isLeader) return true;
+const pin = prompt(🔒 Akses Khusus Leader untuk ${actionName}.\nMasukkan PIN Leader:);
+if (pin === null) return false;
+if (pin.trim() === LEADER_PIN) {
+isLeader = true;
+sessionStorage.setItem('syududu_leader', '1');
+updateLeaderIndicators();
+showToast('🔓 Mode Leader Aktif!');
+return true;
+} else {
+alert('PIN Leader salah!');
+return false;
+}
+}
+async function initSupabaseState() {
+try {
+const { data, error } = await sbClient
+.from(TABLE_NAME)
+.select('*')
+.eq('kunci', 'main_state')
+.maybeSingle();
+if (error) throw error;
+if (data && data.isi_data) {
+state = data.isi_data;
+} else {
+await sbClient.from(TABLE_NAME).insert([
+{ kunci: 'main_state', isi_data: state, diupdate_oleh: 'Init' }
+]);
+}
+renderNavs();
+renderCurrentView();
+showToast('Terhubung ke server SYUDUDU');
+} catch (e) {
+console.error('Supabase load error:', e);
+showToast('Gagal konek server (cek RLS Supabase)');
+}
+sbClient.channel('syududu-sync')
+.on('postgres_changes', { event: '*', schema: 'public', table: TABLE_NAME }, (payload) => {
+if (payload.new && payload.new.kunci === 'main_state' && payload.new.isi_data) {
+state = payload.new.isi_data;
+renderCurrentView();
+}
+})
+.subscribe();
+}
+async function saveState(msg = null) {
+if (msg) showToast(msg);
+try {
+const { data: existing } = await sbClient
+.from(TABLE_NAME)
+.select('id')
+.eq('kunci', 'main_state')
+.maybeSingle();
+if (existing) {
+await sbClient
+.from(TABLE_NAME)
+.update({ isi_data: state, diupdate_oleh: isLeader ? 'Leader' : 'Anggota' })
+.eq('id', existing.id);
+} else {
+await sbClient
+.from(TABLE_NAME)
+.insert([{ kunci: 'main_state', isi_data: state, diupdate_oleh: isLeader ? 'Leader' : 'Anggota' }]);
+}
+} catch (e) {
+console.error('Gagal menyimpan ke Supabase:', e);
+showToast('Gagal sinkron ke server!');
+}
+}
+function showToast(msg) {
+const t = document.getElementById('toast');
+const m = document.getElementById('toast-msg');
+m.textContent = msg;
+t.classList.remove('hidden');
+clearTimeout(window._toastTimer);
+window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+}
+// =========================================================================
+// CALCULATION HELPERS
+// =========================================================================
+function getMemberPersonalProgress(memberId) {
+const list = state.personalGear[memberId] || [];
+if (list.length === 0) return { done: 0, total: 0, pct: 0 };
+const done = list.filter(i => i.done).length;
+return { done, total: list.length, pct: Math.round((done / list.length) * 100) };
+}
+function getOverallChecklistProgress() {
+let total = 0, done = 0;
+state.members.forEach(m => {
+const p = getMemberPersonalProgress(m.id);
+total += p.total;
+done += p.done;
+});
+state.categories.forEach(cat => {
+total += cat.items.length;
+done += cat.items.filter(i => i.done).length;
+});
+return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+}
+function getMemberPaidAmount(memberId) {
+return state.transactions
+.filter(tx => tx.type === 'in' && tx.memberId === memberId)
+.reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
+}
+function getFinanceSummary() {
+const targetPerPerson = Number(state.trip.duesPerPerson) || 550000;
+const totalTarget = state.members.length * targetPerPerson;
+const totalIncome = state.transactions.filter(t => t.type === 'in').reduce((s, t) => s + Number(t.amount || 0), 0);
+const totalExpense = state.transactions.filter(t => t.type === 'out').reduce((s, t) => s + Number(t.amount || 0), 0);
+const balance = totalIncome - totalExpense;
+let paidCount = 0;
+state.members.forEach(m => {
+if (getMemberPaidAmount(m.id) >= targetPerPerson) paidCount++;
+});
+const pct = totalTarget > 0 ? Math.min(100, Math.round((totalIncome / totalTarget) * 100)) : 0;
+const splitCost = state.members.length > 0 ? Math.round(totalExpense / state.members.length) : 0;
+return { targetPerPerson, totalTarget, totalIncome, totalExpense, balance, paidCount, unpaidCount: state.members.length - paidCount, pct, splitCost };
+}
+function getLogisticsSummary() {
+const total = state.logistics.length;
+const bought = state.logistics.filter(l => l.bought).length;
+const estCost = state.logistics.reduce((s, l) => s + Number(l.price || 0), 0);
+return { total, bought, estCost, pct: total ? Math.round((bought / total) * 100) : 0 };
+}
+function getItinerarySummary() {
+const total = state.itineraries.length;
+const done = state.itineraries.filter(i => i.done).length;
+return { total, done, pct: total ? Math.round((done / total) * 100) : 0 };
+}
+function getMembersDataProgress() {
+if (state.members.length === 0) return 0;
+const complete = state.members.filter(m => m.name && m.whatsapp && m.emergencyPhone).length;
+return Math.round((complete / state.members.length) * 100);
+}
+// =========================================================================
+// NAVIGATION
+// =========================================================================
+const NAV_ITEMS = [
+{ id: 'home', label: 'Home', icon: 'home' },
+{ id: 'checklist', label: 'Checklist', icon: 'check-square' },
+{ id: 'anggota', label: 'Anggota', icon: 'users' },
+{ id: 'keuangan', label: 'Keuangan', icon: 'wallet' },
+{ id: 'logistik', label: 'Logistik', icon: 'package', more: true },
+{ id: 'itinerary', label: 'Itinerary', icon: 'calendar-days', more: true },
+{ id: 'gunung', label: 'Info Gunung', icon: 'mountain', more: true },
+{ id: 'emergency', label: 'Emergency', icon: 'shield-alert', more: true },
+{ id: 'dokumentasi', label: 'Dokumentasi', icon: 'camera', more: true },
+{ id: 'pengaturan', label: 'Pengaturan', icon: 'settings', more: true },
+];
+function renderNavs() {
+const dNav = document.getElementById('desktop-nav');
+dNav.innerHTML = NAV_ITEMS.map(item => {
+const active = currentView === item.id;
+return <button onclick="navigate('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${ active ? 'bg-forest text-white shadow-sm border border-sage/20' : 'text-white/70 hover:bg-white/5 hover:text-white' }"> <i data-lucide="${item.icon}" class="w-4 h-4 ${active ? 'text-sage' : ''}"></i> <span>${item.label}</span> </button>;
+}).join('');
+const mobilePrimary = NAV_ITEMS.slice(0, 4);
+const isMoreActive = NAV_ITEMS.slice(4).some(i => i.id === currentView);
+const mNav = document.getElementById('mobile-nav');
+mNav.innerHTML = [
+...mobilePrimary.map(item => {
+const active = currentView === item.id;
+return <button onclick="navigate('${item.id}')" class="flex flex-col items-center justify-center gap-1 transition ${ active ? 'text-forest font-bold' : 'text-charcoal/50 font-medium' }"> <div class="px-3 py-1 rounded-full ${active ? 'bg-sage/25' : ''}"> <i data-lucide="${item.icon}" class="w-5 h-5"></i> </div> <span class="text-[10px]">${item.label}</span> </button>;
+}),
+<button onclick="openMoreSheet()" class="flex flex-col items-center justify-center gap-1 transition ${ isMoreActive ? 'text-forest font-bold' : 'text-charcoal/50 font-medium' }"> <div class="px-3 py-1 rounded-full ${isMoreActive ? 'bg-sage/25' : ''}"> <i data-lucide="layout-grid" class="w-5 h-5"></i> </div> <span class="text-[10px]">More</span> </button>
+].join('');
+updateLeaderIndicators();
+lucide.createIcons();
+}
+function navigate(viewId) {
+currentView = viewId;
+closeModal();
+renderNavs();
+renderCurrentView();
+window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function openMoreSheet() {
+const moreItems = NAV_ITEMS.slice(4);
+openModal('Menu Lainnya', <div class="grid grid-cols-2 gap-3"> ${moreItems.map(item =>
+
+
+
+
+${item.label}
+
+).join('')} </div> <div class="mt-4 pt-4 border-t border-cream flex gap-2"> <button onclick="shareWhatsApp()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5"> <i data-lucide="share-2" class="w-4 h-4"></i> Share WA </button> <button onclick="closeModal(); window.print();" class="flex-1 py-2.5 px-3 rounded-xl bg-deepgreen text-white text-xs font-bold flex items-center justify-center gap-1.5"> <i data-lucide="printer" class="w-4 h-4"></i> Export PDF </button> </div> );
+}
+// =========================================================================
+// MODAL & CONFIRM HELPERS
+// =========================================================================
+function openModal(title, html) {
+document.getElementById('modal-title').textContent = title;
+document.getElementById('modal-body').innerHTML = html;
+document.getElementById('modal-overlay').classList.remove('hidden');
+lucide.createIcons();
+}
+function closeModal() {
+document.getElementById('modal-overlay').classList.add('hidden');
+}
+function handleOverlayClick(e) {
+if (e.target.id === 'modal-overlay') closeModal();
+}
+function showConfirm(title, msg, onConfirm) {
+document.getElementById('confirm-title').textContent = title;
+document.getElementById('confirm-msg').textContent = msg;
+const btn = document.getElementById('confirm-yes-btn');
+btn.onclick = () => {
+closeConfirm();
+onConfirm();
+};
+document.getElementById('confirm-overlay').classList.remove('hidden');
+}
+function closeConfirm() {
+document.getElementById('confirm-overlay').classList.add('hidden');
+}
+// =========================================================================
+// RENDER CURRENT VIEW ROUTER
+// =========================================================================
+function renderCurrentView() {
+const container = document.getElementById('app-view');
+clearInterval(countdownInterval);
+switch (currentView) {
+case 'home': renderHome(container); break;
+case 'checklist': renderChecklist(container); break;
+case 'anggota': renderAnggota(container); break;
+case 'keuangan': renderKeuangan(container); break;
+case 'logistik': renderLogistik(container); break;
+case 'itinerary': renderItinerary(container); break;
+case 'gunung': renderGunung(container); break;
+case 'emergency': renderEmergency(container); break;
+case 'dokumentasi': renderDokumentasi(container); break;
+case 'pengaturan': renderPengaturan(container); break;
+default: renderHome(container);
+}
+lucide.createIcons();
+}
+// =========================================================================
+// A. HOME (DASHBOARD)
+// =========================================================================
+function renderHome(container) {
+const chk = getOverallChecklistProgress();
+const memPct = getMembersDataProgress();
+const fin = getFinanceSummary();
+const log = getLogisticsSummary();
+const iti = getItinerarySummary();
+const isCompleted = state.trip.status === 'Completed';
+const depDateStr = new Date(state.trip.departureDate).toLocaleDateString('id-ID', {
+weekday: 'short', day: 'numeric', month: 'long', year: 'numeric'
+});
+container.innerHTML = `
+${esc(state.trip.status)}
+
+
+ Edit Trip (Leader)
+
+${esc(state.trip.title)}
+${esc(state.trip.subtitle)}
+Gunung
+${esc(state.trip.mountain)}
+Jalur
+Via ${esc(state.trip.route)}
+Keberangkatan
+${depDateStr}
+Anggota
+${state.members.length} Pendaki
+${isCompleted ? `
+
+
+
+PENDAKIAN SELESAI!
+${esc(state.trip.targetTrip)}
+${esc(state.trip.completionNote)}
+${state.members.length}Total Anggota
+${formatRp(fin.totalExpense)}Total Biaya
+${state.galleries.length}Dokumentasi
+
+:
+
+
+Countdown Pendakian
+Menghitung hari...
+00Hari
+00Jam
+00Menit
+00Detik
+
+`}
+ Progress Persiapan
+
+Sinkron Server
+
+
+${progressBarCard('Checklist', chk.pct, ${chk.done}/${chk.total} item, 'forest', () => navigate('checklist'))}
+${progressBarCard('Data Anggota', memPct, ${state.members.length} pendaki, 'sage', () => navigate('anggota'))}
+${progressBarCard('Patungan 550k', fin.pct, ${fin.paidCount}/${state.members.length} lunas, 'earth', () => navigate('keuangan'))}
+${progressBarCard('Logistik', log.pct, ${log.bought}/${log.total} dibeli, 'deepgreen', () => navigate('logistik'))}
+${progressBarCard('Itinerary', iti.pct, ${iti.done}/${iti.total} selesai, 'forest', () => navigate('itinerary'))}
+Menu Cepat
+
+${quickMenuBtn('checklist', 'Checklist', 'check-square', 'bg-forest text-white')}
+${quickMenuBtn('anggota', 'Anggota', 'users', 'bg-white text-deepgreen border border-sage/30')}
+${quickMenuBtn('keuangan', 'Keuangan', 'wallet', 'bg-white text-deepgreen border border-sage/30')}
+${quickMenuBtn('logistik', 'Logistik', 'package', 'bg-white text-deepgreen border border-sage/30')}
+${quickMenuBtn('itinerary', 'Itinerary', 'calendar-days', 'bg-white text-deepgreen border border-sage/30')}
+${quickMenuBtn('emergency', 'Emergency', 'shield-alert', 'bg-red-50 text-red-600 border border-red-200')}
+ Pengingat Persiapan
+
+
+ Kirim ke Grup WA
+
+
+
+${fin.unpaidCount > 0 ? `
+
+\({fin.unpaidCount} anggota</strong> belum lunas patungan \){formatRp(fin.targetPerPerson)}.
+
+
+:
+
+Semua anggota sudah LUNAS 100%!
+} ${chk.total - chk.done > 0 ? 
+
+Masih ada ${chk.total - chk.done} item perlengkapan yang belum dicentang siap.
+
+
+: ''} ${log.total - log.bought > 0 ?
+
+${log.total - log.bought} item logistik makanan/minuman belum dibeli.
+
+
+: ''} </div> </section>;
+startCountdown();
+}
+function progressBarCard(label, pct, sub, color, onClick) {
+const colorMap = { forest: 'bg-forest', sage: 'bg-sage', earth: 'bg-earth', deepgreen: 'bg-deepgreen' };
+return `
+
+
+${label}
+${pct}%
+
+
+
+${sub}
+`;
+}
+function quickMenuBtn(id, label, icon, classes) {
+return <button onclick="navigate('${id}')" class="flex flex-col items-center justify-center gap-1.5 py-3.5 px-2 rounded-2xl shadow-sm active:scale-95 transition ${classes}"> <i data-lucide="${icon}" class="w-5 h-5"></i> <span class="text-[11px] font-bold">${label}</span> </button>;
+}
+function startCountdown() {
+function tick() {
+const elDays = document.getElementById('cd-days');
+if (!elDays) return;
+const target = new Date(state.trip.departureDate).getTime();
+const now = Date.now();
+const diff = target - now;
+const headline = document.getElementById('countdown-headline');
+if (diff <= 0) {
+elDays.textContent = '00';
+document.getElementById('cd-hours').textContent = '00';
+document.getElementById('cd-mins').textContent = '00';
+document.getElementById('cd-secs').textContent = '00';
+if (headline) headline.textContent = 'HARI KEBERANGKATAN TELAH TIBA!';
+return;
+}
+const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+const m = Math.floor((diff / (1000 * 60)) % 60);
+const s = Math.floor((diff / 1000) % 60);
+elDays.textContent = String(d).padStart(2, '0');
+document.getElementById('cd-hours').textContent = String(h).padStart(2, '0');
+document.getElementById('cd-mins').textContent = String(m).padStart(2, '0');
+document.getElementById('cd-secs').textContent = String(s).padStart(2, '0');
+if (headline) headline.textContent = ${d} DAYS TO GO • Menuju Kledung;
+}
+tick();
+countdownInterval = setInterval(tick, 1000);
+}
+function openEditTripModal() {
+if (!checkLeader('edit info trip')) return;
+const t = state.trip;
+openModal('Edit Informasi Trip', `
+
+Judul Trip
+Subjudul
+Gunung
+Jalur
+Tanggal Keberangkatan
+Status Pendakian
+<option value="Persiapan Pendakian" ${t.status === 'Persiapan Pendakian' ? 'selected' : ''}>Persiapan Pendakian
+<option value="Completed" ${t.status === 'Completed' ? 'selected' : ''}>Completed (Selesai)
+
+
+
+Target Patungan / Orang (Rp)
+Target Perjalanan
+Simpan Perubahan
+
+`);
+}
+function saveTripEdit(e) {
+e.preventDefault();
+if (!checkLeader('edit info trip')) return;
+const fd = new FormData(e.target);
+state.trip.title = fd.get('title').trim();
+state.trip.subtitle = fd.get('subtitle').trim();
+state.trip.mountain = fd.get('mountain').trim();
+state.trip.route = fd.get('route').trim();
+state.trip.departureDate = fd.get('departureDate');
+state.trip.status = fd.get('status');
+state.trip.duesPerPerson = Number(fd.get('duesPerPerson')) || 550000;
+state.trip.targetTrip = fd.get('targetTrip').trim();
+saveState('Informasi trip diperbarui ke server');
+closeModal();
+renderCurrentView();
+}
+// =========================================================================
+// B. ANGGOTA (Khusus Leader untuk Edit/Tambah/Hapus)
+// =========================================================================
+function renderAnggota(container) {
+const fin = getFinanceSummary();
+container.innerHTML = `
+
+
+Data Anggota
+${state.members.length} pendaki terdaftar • Kelola anggota khusus Leader
+ Tambah Anggota (Leader)
+
+
+Auto-Sync Aktif: Tambah nama otomatis membuat 21 list barang pribadi. Edit nama otomatis ubah nama foldernya. Hapus nama otomatis menghapus seluruh list barang pribadinya.
+${state.members.map(m => {
+const gear = getMemberPersonalProgress(m.id);
+const paid = getMemberPaidAmount(m.id);
+const isLunas = paid >= fin.targetPerPerson;
+const initials = m.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+return `
+
+
+
+
+
+${esc(initials)}
+
+
+
+\(esc(m.name)\){m.isLeader ? 'LEADER' : ''}
+esc(m.gender) • {esc(m.whatsapp)}
+${(m.roles || ['Anggota']).map(r => <span class="px-2 py-0.5 rounded-lg text-[10px] font-semibold ${ r === 'Leader' ? 'bg-forest/15 text-forest' : r === 'Navigator' ? 'bg-blue-50 text-blue-700' : r === 'Chef' ? 'bg-amber-50 text-amber-700' : r === 'P3K' ? 'bg-red-50 text-red-600' : 'bg-cream text-charcoal/70' }">${esc(r)}</span>).join('')}
+Patungan 550k
+${isLunas ? 'LUNAS 100%' : paid > 0 ? ${Math.round(paid / fin.targetPerPerson * 100)}% : 'Belum Bayar'}
+Barang Pribadi
+${gear.pct}% (gear.done/{gear.total})
+Detail
+
+
+
+
+
+
+
+
+
+
+; }).join('')} </div> ;
+}
+function openMemberModal(id = null) {
+if (!checkLeader('kelola data anggota')) return;
+const m = id ? state.members.find(x => x.id === id) : {
+name: '', whatsapp: '', gender: 'Laki-laki', emergencyName: '', emergencyPhone: '', roles: ['Anggota'], isLeader: false
+};
+openModal(id ? 'Edit Anggota' : 'Tambah Anggota Baru', `
+
+Nama Lengkap *
+No. WhatsApp
+Jenis Kelamin
+<option value="Laki-laki" ${m.gender === 'Laki-laki' ? 'selected' : ''}>Laki-laki
+<option value="Perempuan" ${m.gender === 'Perempuan' ? 'selected' : ''}>Perempuan
+
+
+
+
+Nama Kontak Darurat
+No. Kontak Darurat
+Pembagian Tugas (Bisa pilih > 1)
+${AVAILABLE_ROLES.map(role => `
+`).join('')}
+
+Tandai sebagai Ketua Rombongan (Leader Utama)
+${id ? 'Simpan Perubahan' : 'Tambah Anggota & Buat List Perlengkapan'}
+
+
+`);
+}
+function saveMember(e, id) {
+e.preventDefault();
+if (!checkLeader('kelola data anggota')) return;
+const fd = new FormData(e.target);
+const roles = fd.getAll('roles');
+const data = {
+name: fd.get('name').trim(),
+whatsapp: fd.get('whatsapp').trim(),
+gender: fd.get('gender'),
+emergencyName: fd.get('emergencyName').trim(),
+emergencyPhone: fd.get('emergencyPhone').trim(),
+roles: roles.length ? roles : ['Anggota'],
+isLeader: fd.get('isLeader') === 'on'
+};
+if (id) {
+const idx = state.members.findIndex(x => x.id === id);
+if (idx > -1) state.members[idx] = { ...state.members[idx], ...data };
+saveState('Data anggota & nama folder gear diperbarui');
+} else {
+const newId = uid('mem');
+state.members.push({ id: newId, ...data });
+state.personalGear[newId] = DEFAULT_PERSONAL_GEAR.map((name, i) => ({
+id: pg_${newId}_${i}, name, qty: 1, done: false, note: ''
+}));
+saveState(${data.name} ditambahkan + 21 list perlengkapan pribadi dibuat otomatis!);
+}
+closeModal();
+renderCurrentView();
+}
+function confirmDeleteMember(id) {
+if (!checkLeader('hapus anggota')) return;
+const m = state.members.find(x => x.id === id);
+if (!m) return;
+showConfirm(
+'Hapus Anggota?',
+Menghapus "${m.name}" juga akan OTOMATIS menghapus seluruh daftar perlengkapan pribadinya.,
+() => {
+state.members = state.members.filter(x => x.id !== id);
+delete state.personalGear[id];
+openMemberAccordions.delete(id);
+saveState(${m.name} & list perlengkapan pribadinya dihapus);
+renderCurrentView();
+}
+);
+}
+function openMemberDetail(id) {
+const m = state.members.find(x => x.id === id);
+if (!m) return;
+const gear = getMemberPersonalProgress(id);
+const paid = getMemberPaidAmount(id);
+const target = Number(state.trip.duesPerPerson) || 550000;
+const waClean = (m.whatsapp || '').replace(/\D/g, '').replace(/^0/, '62');
+openModal('Detail Anggota', `
+
+
+
+${esc(m.name.slice(0, 2).toUpperCase())}
+
+
+${esc(m.name)}
+esc(m.gender) • {(m.roles || []).join(', ')}
+WhatsApp
+${esc(m.whatsapp || '-')}
+
+Kontak Darurat
+${esc(m.emergencyName || '-')}
+${esc(m.emergencyPhone || '-')}
+Status Patungan
+formatRp(paid) / {formatRp(target)}
+Perlengkapan Pribadi
+${gear.pct}% (gear.done/{gear.total})
+Buka Checklist Pribadi
+Lihat Patungan
+
+
+`);
+}
+// =========================================================================
+// C. CHECKLIST PERLENGKAPAN (BEBAS DIEDIT SEMUA 19 ANGGOTA!)
+// =========================================================================
+function renderChecklist(container) {
+const overall = getOverallChecklistProgress();
+const q = checklistSearch.trim().toLowerCase();
+const tabs = [
+{ id: 'pribadi', name: Perlengkapan Pribadi (${state.members.length}) },
+...state.categories.map(c => ({ id: c.id, name: c.name }))
+];
+let contentHtml = '';
+if (checklistTab === 'pribadi') {
+contentHtml = <div class="space-y-3"> ${state.members.map(m => { const allItems = state.personalGear[m.id] || []; const prog = getMemberPersonalProgress(m.id); const filteredItems = allItems.filter(it => { const matchFilter = checklistFilter === 'all' || (checklistFilter === 'done' ? it.done : !it.done); const matchSearch = !q || it.name.toLowerCase().includes(q) || m.name.toLowerCase().includes(q); return matchFilter && matchSearch; }); const isOpen = openMemberAccordions.has(m.id) || (q && filteredItems.length > 0); return
+
+
+
+
+${prog.pct}%
+
+
+${esc(m.name)}
+
+
+
+
+prog.done/{prog.total} siap
+
+
+
+
+${isOpen ? <div class="px-4 pb-4 pt-1 border-t border-cream"> <div class="space-y-1.5 mb-3"> \${filteredItems.length === 0 ?Tidak ada barang sesuai filter.: filteredItems.map(it =>
+
+<input type="checkbox" ${it.done ? 'checked' : ''} onchange="togglePersonalItem('${m.id}','${it.id}')" class="w-4 h-4 accent-forest rounded cursor-pointer shrink-0" />
+${esc(it.name)} ${it.qty > 1 ? <span class="text-xs text-earth font-bold">×\${it.qty}</span> : ''}
+
+
+
+).join('') } </div> <button onclick="openPersonalItemModal('\${m.id}')" class="no-print w-full py-2 rounded-xl border border-dashed border-sage text-forest text-xs font-bold hover:bg-cream/60 transition flex items-center justify-center gap-1"> <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Barang untuk \${esc(m.name)} </button> </div>  : ''}
+
+; }).join('')} </div> ;
+} else {
+const cat = state.categories.find(c => c.id === checklistTab) || state.categories[0];
+if (cat) {
+const done = cat.items.filter(i => i.done).length;
+const pct = cat.items.length ? Math.round((done / cat.items.length) * 100) : 0;
+const filtered = cat.items.filter(it => {
+const matchFilter = checklistFilter === 'all' || (checklistFilter === 'done' ? it.done : !it.done);
+const matchSearch = !q || it.name.toLowerCase().includes(q) || (it.pic || '').toLowerCase().includes(q);
+return matchFilter && matchSearch;
+});
+contentHtml = `
+
+
+
+${esc(cat.name)}
+${done}/cat.items.length selesai ({pct}%)
+ Tambah Barang
+
+
+
+
+
+
+${filtered.length === 0 ? <p class="text-xs text-charcoal/50 py-4 text-center">Belum ada barang sesuai filter.</p> :
+filtered.map(it => `
+
+<input type="checkbox" ${it.done ? 'checked' : ''} onchange="toggleCategoryItem('cat.id','{it.id}')" class="w-4 h-4 mt-0.5 accent-forest rounded cursor-pointer shrink-0" />
+${esc(it.name)} ×${it.qty || 1}
+${it.pic ? <span class="px-2 py-0.5 rounded bg-white border border-sage/20">PJ: ${esc(it.pic)}</span> : ''}
+${it.note ? <span>${esc(it.note)}</span> : ''}
+
+
+
+
+
+).join('') } </div> </div> ;
+}
+}
+container.innerHTML = `
+
+
+Checklist Perlengkapan
+Terbuka untuk 19 anggota • Progress: ${overall.pct}% (overall.done/{overall.total})
++ Kategori
+Reset (Leader)
+
+${tabs.map(t => <button onclick="checklistTab='${t.id}'; renderCurrentView();" class="whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition ${ checklistTab === t.id ? 'bg-forest text-white shadow-sm' : 'bg-white text-charcoal/70 border border-sage/25 hover:bg-cream' }">${esc(t.name)}</button>).join('')}
+
+
+
+
+${[['all','Semua'], ['done','Siap'], ['todo','Belum']].map(([val, lbl]) => <button onclick="checklistFilter='${val}'; renderCurrentView();" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${ checklistFilter === val ? 'bg-cream text-deepgreen' : 'text-charcoal/50' }">${lbl}</button>).join('')}
+
+${contentHtml}
+`;
+}
+function toggleMemberAccordion(memId) {
+if (openMemberAccordions.has(memId)) openMemberAccordions.delete(memId);
+else openMemberAccordions.add(memId);
+renderCurrentView();
+}
+function togglePersonalItem(memId, itemId) {
+const list = state.personalGear[memId] || [];
+const item = list.find(i => i.id === itemId);
+if (item) {
+item.done = !item.done;
+saveState();
+renderCurrentView();
+}
+}
+function openPersonalItemModal(memId, itemId = null) {
+const list = state.personalGear[memId] || [];
+const it = itemId ? list.find(i => i.id === itemId) : { name: '', qty: 1, note: '' };
+openModal(itemId ? 'Edit Barang Pribadi' : 'Tambah Barang Pribadi', `
+
+Nama Barang *
+Jumlah
+Simpan
+
+`);
+}
+function savePersonalItem(e, memId, itemId) {
+e.preventDefault();
+const fd = new FormData(e.target);
+if (!state.personalGear[memId]) state.personalGear[memId] = [];
+if (itemId) {
+const it = state.personalGear[memId].find(i => i.id === itemId);
+if (it) { it.name = fd.get('name').trim(); it.qty = Number(fd.get('qty')) || 1; }
+} else {
+state.personalGear[memId].push({ id: uid('pg'), name: fd.get('name').trim(), qty: Number(fd.get('qty')) || 1, done: false, note: '' });
+}
+saveState('Barang pribadi disimpan');
+closeModal();
+renderCurrentView();
+}
+function deletePersonalItem(memId, itemId) {
+state.personalGear[memId] = (state.personalGear[memId] || []).filter(i => i.id !== itemId);
+saveState('Barang pribadi dihapus');
+renderCurrentView();
+}
+function toggleCategoryItem(catId, itemId) {
+const cat = state.categories.find(c => c.id === catId);
+if (!cat) return;
+const it = cat.items.find(i => i.id === itemId);
+if (it) { it.done = !it.done; saveState(); renderCurrentView(); }
+}
+function openCategoryItemModal(catId, itemId = null) {
+const cat = state.categories.find(c => c.id === catId);
+const it = itemId && cat ? cat.items.find(i => i.id === itemId) : { name: '', qty: 1, pic: '', note: '' };
+openModal(itemId ? 'Edit Barang Kelompok' : 'Tambah Barang Kelompok', `
+
+Nama Barang *
+Jumlah
+Penanggung Jawab
+-- Pilih --
+${state.members.map(m => <option value="${esc(m.name)}" ${it.pic === m.name ? 'selected' : ''}>${esc(m.name)}</option>).join('')}
+
+
+
+Catatan
+Simpan
+
+`);
+}
+function saveCategoryItem(e, catId, itemId) {
+e.preventDefault();
+const fd = new FormData(e.target);
+const cat = state.categories.find(c => c.id === catId);
+if (!cat) return;
+const data = { name: fd.get('name').trim(), qty: Number(fd.get('qty')) || 1, pic: fd.get('pic'), note: fd.get('note').trim() };
+if (itemId) {
+const it = cat.items.find(i => i.id === itemId);
+if (it) Object.assign(it, data);
+} else {
+cat.items.push({ id: uid('ck'), ...data, done: false });
+}
+saveState('Barang disimpan');
+closeModal();
+renderCurrentView();
+}
+function deleteCategoryItem(catId, itemId) {
+const cat = state.categories.find(c => c.id === catId);
+if (!cat) return;
+cat.items = cat.items.filter(i => i.id !== itemId);
+saveState('Barang dihapus');
+renderCurrentView();
+}
+function openNewCategoryModal() {
+openModal('Tambah Kategori Checklist', `
+
+Nama Kategori *
+Buat Kategori
+
+`);
+}
+function saveNewCategory(e) {
+e.preventDefault();
+const name = new FormData(e.target).get('name').trim();
+const newId = uid('cat');
+state.categories.push({ id: newId, name, items: [] });
+checklistTab = newId;
+saveState('Kategori baru ditambahkan');
+closeModal();
+renderCurrentView();
+}
+function confirmResetChecklist() {
+if (!checkLeader('reset semua checklist')) return;
+showConfirm('Reset Semua Checklist?', 'Semua tanda centang pada perlengkapan pribadi & kelompok akan dikembalikan ke belum siap.', () => {
+Object.keys(state.personalGear).forEach(k => state.personalGear[k].forEach(i => i.done = false));
+state.categories.forEach(c => c.items.forEach(i => i.done = false));
+saveState('Checklist direset');
+renderCurrentView();
+});
+}
+// =========================================================================
+// D. KEUANGAN & FOLDER PATUNGAN (Khusus Leader untuk Edit/Catat)
+// =========================================================================
+function renderKeuangan(container) {
+const fin = getFinanceSummary();
+const maxBar = Math.max(fin.totalIncome, fin.totalExpense, fin.totalTarget, 1);
+const inBarPct = Math.round((fin.totalIncome / maxBar) * 100);
+const outBarPct = Math.round((fin.totalExpense / maxBar) * 100);
+const filteredTx = state.transactions
+.filter(tx => txFilter === 'all' || tx.type === txFilter)
+.sort((a, b) => new Date(b.date) - new Date(a.date));
+container.innerHTML = `
+
+
+Keuangan & Patungan
+Target: ${formatRp(fin.targetPerPerson)} / orang • fin.paidCount dari {state.members.length} lunas
+ Catat Transaksi (Leader)
+
+Saldo Tersisa
+${formatRp(fin.balance)}
+Target: ${formatRp(fin.totalTarget)}
+Total Pemasukan
+${formatRp(fin.totalIncome)}
+${fin.pct}% dari target
+Total Pengeluaran
+${formatRp(fin.totalExpense)}
+Rata-rata: ${formatRp(fin.splitCost)}/org
+Status Patungan
+fin.paidCount / {state.members.length}
+${fin.unpaidCount} belum lunas
+Grafik Perbandingan Kas
+Pemasukan${formatRp(fin.totalIncome)}
+
+
+
+Pengeluaran${formatRp(fin.totalExpense)}
+
+
+
+Folder Patungan ${Math.round(fin.targetPerPerson/1000)}k
+Riwayat Transaksi (${state.transactions.length})
+${financeTab === 'patungan' ? <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"> ${state.members.map(m => { const paid = getMemberPaidAmount(m.id); const pct = Math.min(100, Math.round((paid / fin.targetPerPerson) * 100)); const isLunas = paid >= fin.targetPerPerson; const rem = Math.max(0, fin.targetPerPerson - paid); return
+
+
+
+${esc(m.name)}
+formatRp(paid) / {formatRp(fin.targetPerPerson)}
+){isLunas ? 'LUNAS 100%' : \({pct}\%}      ${isLunas ? 'Mantap, lunas!' : Kurang \){formatRp(rem)}}
+
+${isLunas ? 'Ubah (Leader)' : '+ Catat Bayar'}
+
+
+
+; }).join('')} </div>  : <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-card border border-sage/20 print-card"> <div class="flex gap-1.5 mb-4 no-print"> \${[['all','Semua'], ['in','Pemasukan'], ['out','Pengeluaran']].map(([val, lbl]) =>
+${lbl}
+).join('')} </div> \${filteredTx.length === 0 ? Belum ada transaksi tercatat.:
+
+${filteredTx.map(tx => `
+
+
+
+
+
+${esc(tx.title)}
+esc(tx.category) • {esc(tx.date)}
+tx.type === 'in' ? '+' : '-'{formatRp(tx.amount)}
+
+
+
+).join('')} </div> }
+
+} ;
+}
+function openMemberPayModal(memberId) {
+if (!checkLeader('catat pembayaran anggota')) return;
+const m = state.members.find(x => x.id === memberId);
+if (!m) return;
+const target = Number(state.trip.duesPerPerson) || 550000;
+const paid = getMemberPaidAmount(memberId);
+const memberTxs = state.transactions.filter(t => t.type === 'in' && t.memberId === memberId);
+openModal(Patungan: \${m.name}, `
+
+
+Sudah Dibayar
+formatRp(paid) / {formatRp(target)}
+
+
+Nominal Bayar (Rp)
+Tanggal
+Catatan (opsional)
+Simpan Pembayaran
+
+${memberTxs.length ? `
+Riwayat Pembayaran ${esc(m.name)}
+${memberTxs.map(t => <div class="flex items-center justify-between p-2 rounded-xl bg-cream/40 text-xs"> <span>${esc(t.date)} • <strong>${formatRp(t.amount)}</strong></span> <button onclick="deleteTransaction('${t.id}'); openMemberPayModal('${m.id}');" class="text-red-600 font-bold">Hapus</button> </div>).join('')}
+
+
+: ''} </div>);
+}
+function saveMemberPayment(e, memberId) {
+e.preventDefault();
+if (!checkLeader('catat pembayaran anggota')) return;
+const m = state.members.find(x => x.id === memberId);
+const fd = new FormData(e.target);
+state.transactions.push({
+id: uid('tx'),
+type: 'in',
+memberId,
+title: Patungan - ${m ? m.name : 'Anggota'},
+category: 'Iuran anggota',
+amount: Number(fd.get('amount')) || 0,
+date: fd.get('date'),
+note: fd.get('note').trim()
+});
+saveState('Pembayaran patungan dicatat');
+closeModal();
+renderCurrentView();
+}
+function openTransactionModal() {
+if (!checkLeader('catat transaksi keuangan')) return;
+openModal('Catat Transaksi Baru', `
+
+Jenis Transaksi
+Pengeluaran
+Pemasukan
+
+
+Nama Transaksi *
+Kategori
+${EXPENSE_CATEGORIES.map(c => <option value="${c}">${c}</option>).join('')}
+
+
+Nominal (Rp) *
+Tanggal
+Keterangan
+Simpan Transaksi
+
+`);
+}
+function updateTxCatOptions(type) {
+const sel = document.getElementById('tx-cat-select');
+const cats = type === 'in' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+sel.innerHTML = cats.map(c => <option value="${c}">${c}</option>).join('');
+}
+function saveTransaction(e) {
+e.preventDefault();
+if (!checkLeader('catat transaksi keuangan')) return;
+const fd = new FormData(e.target);
+state.transactions.push({
+id: uid('tx'),
+type: fd.get('type'),
+title: fd.get('title').trim(),
+category: fd.get('category'),
+amount: Number(fd.get('amount')) || 0,
+date: fd.get('date'),
+note: fd.get('note').trim()
+});
+saveState('Transaksi ditambahkan');
+closeModal();
+renderCurrentView();
+}
+function deleteTransaction(id) {
+if (!checkLeader('hapus transaksi keuangan')) return;
+state.transactions = state.transactions.filter(t => t.id !== id);
+saveState('Transaksi dihapus');
+renderCurrentView();
+}
+// =========================================================================
+// E. LOGISTIK (Khusus Leader)
+// =========================================================================
+function renderLogistik(container) {
+const log = getLogisticsSummary();
+container.innerHTML = `
+
+
+Logistik & Konsumsi
+Estimasi total: formatRp(log.estCost) • {log.bought}/log.total dibeli ({log.pct}%)
+ Tambah Logistik (Leader)
+
+${state.logistics.map(item => `
+
+<input type="checkbox" item.bought ? 'checked' : '' onchange="toggleLogistic('{item.id}')" class="w-5 h-5 mt-0.5 accent-forest rounded cursor-pointer shrink-0" />
+{esc(item.name)}
+item.qty {esc(item.unit)} • ${formatRp(item.price)}
+\({esc(item.category)}</span>\){item.pic ? <span class="px-2 py-0.5 rounded-lg bg-sage/20 text-deepgreen text-[10px] font-semibold">PJ: ${esc(item.pic)}</span> : ''}
+
+
+
+
+
+
+
+).join('')} </div> ;
+}
+function toggleLogistic(id) {
+if (!checkLeader('ubah status logistik')) { renderCurrentView(); return; }
+const it = state.logistics.find(l => l.id === id);
+if (it) { it.bought = !it.bought; saveState(); renderCurrentView(); }
+}
+function openLogisticModal(id = null) {
+if (!checkLeader('kelola logistik')) return;
+const it = id ? state.logistics.find(l => l.id === id) : { name: '', qty: 1, unit: 'pcs', category: LOGISTIC_CATEGORIES[0], pic: '', price: 0, note: '' };
+openModal(id ? 'Edit Logistik' : 'Tambah Logistik', `
+
+Nama Barang *
+Jumlah
+Satuan
+
+
+Kategori
+${LOGISTIC_CATEGORIES.map(c => <option value="${c}" ${it.category === c ? 'selected' : ''}>${c}</option>).join('')}
+
+
+Estimasi Harga (Rp)
+
+Penanggung Jawab
+-- Pilih --
+${state.members.map(m => <option value="\${esc(m.name)}" it.pic === m.name ? 'selected' : ''>{esc(m.name)}</option>).join('')}
+
+
+Simpan Logistik
+
+`);
+}
+function saveLogistic(e, id) {
+e.preventDefault();
+if (!checkLeader('kelola logistik')) return;
+const fd = new FormData(e.target);
+const data = { name: fd.get('name').trim(), qty: Number(fd.get('qty')) || 1, unit: fd.get('unit').trim(), category: fd.get('category'), price: Number(fd.get('price')) || 0, pic: fd.get('pic'), note: '' };
+if (id) Object.assign(state.logistics.find(l => l.id === id), data);
+else state.logistics.push({ id: uid('log'), ...data, bought: false });
+saveState('Logistik disimpan');
+closeModal();
+renderCurrentView();
+}
+function deleteLogistic(id) {
+if (!checkLeader('hapus logistik')) return;
+state.logistics = state.logistics.filter(l => l.id !== id);
+saveState('Logistik dihapus');
+renderCurrentView();
+}
